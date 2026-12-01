@@ -1,8 +1,11 @@
 # HIV/SIV conservation comparison
 
-This project collects HIV (Human Immunodeficiency Virus) and Simian Immunodeficiency Virus (SIV) genome sequences to investigate how they are conserved. Downloaded data is stored in Scratch 10 on an HPC. This project was completed for the Supercomputing for Science class at William & Mary. 
+This project collects Human Immunodeficiency Virus (HIV) and Simian Immunodeficiency Virus (SIV) genome sequences to investigate how they are conserved. Downloaded data is stored in Scratch 10 on an HPC. This project was completed for the Supercomputing for Science class at William & Mary. 
 
 ### How does nucleotide sequence diversity differ among the gag, pol, and env genes across HIV-1, HIV-2, and SIV, and which genomic regions exhibit the greatest evolutionary conservation?
+
+## Why does Human Immunodeficiency Virus (HIV) matter?
+According to the World Health Organization (WHO) over 40 million people were living with HIV at the end of 2025. HIV is a major cause of morbidity and mortality, especially in Africa. The disease was identified in 1983 in France. HIV progresses to acquired immunodeficiency syndrome (AIDS) when not treated. HIV-1, HIV-2, and HIV-3 are different subtypes of HIV. SIV is the animal ancestor of HIV, thus these two viruses are closely related. 
 
 ## Computing Requirement 
 Although many of these scripts seem simple a high performance computer is necessary for this to run! Many hours of compute time were used on the bora node of the W&M hpc. This project was competed on the bora node that has 2x Intel Xeon E5-2640 processors, 20 cores per node, 20 nodes, 64 GB of memory, on the 10 GbE/FDR IB network, and was deployed in 2017. 
