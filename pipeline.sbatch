@@ -12,12 +12,12 @@
 # Run script to setup file directory 
 bash scripts/00_setup_file_directory.sh 
 
+# Create Conda Environment 
+bash scripts/04_create_conda_env.sh
+
 # Run script to download data and clean up folders
 bash scripts/01_download_data.sbatch 
 bash scripts/03_clean_up_data_folder.sh
-
-# Create Conda Environment 
-bash scripts/04_create_conda_env.sh
 
 # Initial Comparisons 
 bash scripts/05_compare.sh

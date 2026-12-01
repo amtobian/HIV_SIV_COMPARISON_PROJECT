@@ -17,6 +17,8 @@ bash scripts/00_setup_file_directory.sh
 
 ### 1. Download genome data
 
+Create the Conda environment in step 4 before submitting this job; it supplies the pinned NCBI Datasets CLI used for downloads.
+
 Submit the batch script:
 
 ```bash
@@ -47,21 +49,23 @@ This permanently removes the downloaded ZIP archives; the extracted directories 
 
 ### 4. Create the Conda environment
 
+Do this before step 1, step 5, and the phylogenetic-tree script.
+
 Run:
 
 ```bash
 bash scripts/04_create_conda_env.sh
 ```
 
-The script loads Miniforge and creates or updates the `hiv-comp-env` environment from `hiv-comp-env.yml`, which installs Biopython for reading annotated GenBank files. To activate the environment in a later shell, initialize Conda and activate it:
+The script loads Miniforge 24.9.2-0 and creates or updates the `hiv-comp-env` environment from `hiv-comp-env.yml`. The file pins Python 3.15.2, Biopython 1.88, NCBI Datasets CLI 18.41.1, MAFFT 7.525, IQ-TREE 3.1.4, and unzip 6.0; packages are sourced from conda-forge and Bioconda. These tools cover GenBank extraction, data downloads, archive extraction, sequence alignment, and phylogenetic-tree inference. Slurm, Bash, and standard Unix utilities are provided by the HPC system. To activate the environment in a later shell, initialize Conda and activate it:
 
 ```bash
-module load miniforge3
+module load miniforge3/24.9.2-0
 eval "$(conda shell.bash hook)"
 conda activate hiv-comp-env
 ```
 
-The setup script activates the environment and verifies that Biopython imports successfully after creating or updating it, then deactivates the environment. The pairwise-identity plotting helper uses only Python's standard library, so it does not require an additional plotting package.
+The setup script verifies that Biopython imports and that the `datasets`, `mafft`, `iqtree3`, and `unzip` executables are available, then deactivates the environment. The project’s plotting and statistical-analysis scripts use Python's standard library and need no additional plotting package.
 
 ### 5. Compare env, pol, and gag
 
@@ -164,6 +168,30 @@ Each point shows the estimated difference in mean nucleotide diversity (π per s
 The upper section compares viral groups within each gene; the lower section compares genes within each viral group. Red points have a Holm-adjusted p-value below 0.05, while blue points do not. The color uses the adjusted p-value, not whether the confidence interval crosses zero, so those two visual cues can differ. For example, the ENV HIV-vs-HIV1 estimate is about −0.101 π/site, indicating lower estimated diversity in HIV than HIV1; it is red because its adjusted p-value is about 0.0045.
 
 Interpret results in the context of the included sequences. The bootstrap resamples alignment blocks, not sequences, so the intervals describe uncertainty across blocks conditional on these alignments and do not capture uncertainty from which viral sequences were sampled. Sample counts are in the CSV's `n_sequences_a` and `n_sequences_b` columns; some groups have small counts, so consult them alongside the plot.
+
+## Final Anwser to the question of how does nucleotide sequence diversity differ among the gag, pol, and env genes across HIV-1, HIV-2, and SIV, and which genomic regions exhibit the greatest evolutionary conservation?
+
+Across the analyzed sequences, **env had the highest estimated nucleotide diversity in HIV-1 and HIV-2**. In SIV, env was slightly more diverse than gag, while pol was the least diverse. The table shows mean nucleotide diversity (π per site); higher values indicate more sequence variation.
+
+| Viral group | env | pol | gag | Highest estimated diversity |
+|---|---:|---:|---:|---|
+| HIV-1 | 0.2703 | 0.1229 | 0.1757 | env |
+| HIV-2 | 0.2068 | 0.1560 | 0.1484 | env |
+| SIV | 0.2130 | 0.0930 | 0.1939 | env, slightly above gag |
+
+The adjusted block-bootstrap comparisons support these patterns with some qualifications. For HIV-1, all three genes differed significantly from one another. For HIV-2, env diversity was significantly higher than pol and gag, but pol and gag were not significantly different. For SIV, pol diversity was significantly lower than env and gag; the env–gag difference was not significant after Holm adjustment.
+
+The sliding-window conservation profiles show **pol as the most conserved region in all three groups**, with average window conservation of 93.4% for HIV-1, 89.4% for HIV-2, and 93.1% for SIV. Env had the lowest average window conservation in each group.
+
+| Viral group | env | pol | gag | Highest average window conservation |
+|---|---:|---:|---:|---|
+| HIV-1 | 84.2% | 93.4% | 91.5% | pol |
+| HIV-2 | 82.8% | 89.4% | 88.8% | pol |
+| SIV | 86.2% | 93.1% | 87.5% | pol |
+
+Conservation values are averages of the non-empty 100-column windows in [`sliding_window_profiles.csv`](./results/sliding_window_profiles.csv); because the windows overlap, these are descriptive profile summaries, not independent observations or separately tested differences. Diversity estimates and adjusted tests are in [`statistical_diversity_comparisons.csv`](./results/statistical_diversity_comparisons.csv).
+
+Interpret these results as conditional on the sequences included in the alignments. The diversity bootstrap resamples alignment blocks, not sequences, and does not capture uncertainty from viral-sequence sampling. Sample counts also differ substantially: HIV-1 has about 7,700–8,300 sequences per gene, HIV-2 about 41–44, and SIV about 2,500–2,550. These imbalances, especially the small HIV-2 sample, warrant caution when generalizing beyond the analyzed data.
 
 ## Personal Reflection 
 What started as a whim during the add/drop period at the beginning of the semester has somehow turned into this project! Before this class I didn't even really know what a HPC was, how to fully use my terminal to contorl my computer, wildcards in bash scripts and anything about Git/Github. I had taken Intro to Programming and Data Structures but the hpc seemed very far away. This class and this project has really pushed my limits on how I am using a computer, and even AI tools. If you told me 3 years ago when I entered college that I would be using a 'high performance computer' or even the amount of coding that I am doing I dont think I would have believed you. 

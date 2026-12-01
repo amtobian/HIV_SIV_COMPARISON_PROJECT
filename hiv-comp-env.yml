@@ -1,5 +1,11 @@
 name: hiv-comp-env
 channels:
   - conda-forge
+  - bioconda
 dependencies:
-  - biopython
+  - python=3.15.2
+  - biopython=1.88
+  - ncbi-datasets-cli=18.41.1
+  - mafft=7.525
+  - iqtree=3.1.4
+  - unzip=6.0

@@ -5,13 +5,12 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 RESULTS_DIR="$PROJECT_ROOT/results"
 
-module load miniforge3
-module load mafft/gcc-11.4.1/7.525
+module load miniforge3/24.9.2-0
 eval "$(conda shell.bash hook)"
 conda activate hiv-comp-env
 
 if ! command -v mafft >/dev/null 2>&1; then
-    echo "ERROR: MAFFT is unavailable after loading its module." >&2
+    echo "ERROR: MAFFT is missing from hiv-comp-env; run scripts/04_create_conda_env.sh first." >&2
     exit 1
 fi
 
@@ -19,7 +18,7 @@ threads="${SLURM_CPUS_PER_TASK:-1}"
 mkdir -p "$RESULTS_DIR"
 
 if ! command -v datasets >/dev/null 2>&1; then
-    echo "ERROR: NCBI datasets CLI is unavailable." >&2
+    echo "ERROR: NCBI Datasets CLI is missing from hiv-comp-env; run scripts/04_create_conda_env.sh first." >&2
     exit 1
 fi
 

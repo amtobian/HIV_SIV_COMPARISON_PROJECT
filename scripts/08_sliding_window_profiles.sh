@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT"
 
-module load miniforge3
+module load miniforge3/24.9.2-0
 eval "$(conda shell.bash hook)"
 conda activate hiv-comp-env
 

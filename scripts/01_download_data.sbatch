@@ -9,6 +9,17 @@
 #SBATCH -o DOWNLOAD_DATA_%j.out #STDOUT to file (%j is jobID)
 #SBATCH -e DOWNLOAD_DATA_%j.err #STDERR to file (%j is jobID)
 
+set -euo pipefail
+
+module load miniforge3/24.9.2-0
+eval "$(conda shell.bash hook)"
+conda activate hiv-comp-env
+
+if ! command -v datasets >/dev/null 2>&1; then
+    echo "ERROR: NCBI Datasets CLI is missing from hiv-comp-env; run scripts/04_create_conda_env.sh first." >&2
+    exit 1
+fi
+
 echo "download data for project"
 
 cd ~/scr10/data_project/HIV
@@ -29,3 +40,5 @@ cd ~/scr10/data_project/SIV
 datasets download virus genome taxon SIV --complete-only --filename SIV.zip
 
 echo "download data finished"
+
+conda deactivate

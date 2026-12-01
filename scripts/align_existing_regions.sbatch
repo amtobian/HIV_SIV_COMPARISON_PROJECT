@@ -14,10 +14,12 @@ set -euo pipefail
 PROJECT_ROOT="${SLURM_SUBMIT_DIR:-$PWD}"
 cd "$PROJECT_ROOT"
 
-module load mafft/gcc-11.4.1/7.525
+module load miniforge3/24.9.2-0
+eval "$(conda shell.bash hook)"
+conda activate hiv-comp-env
 
 if ! command -v mafft >/dev/null 2>&1; then
-    echo "ERROR: MAFFT is unavailable after loading its module." >&2
+    echo "ERROR: MAFFT is missing from hiv-comp-env; run scripts/04_create_conda_env.sh first." >&2
     exit 1
 fi
 
@@ -62,3 +64,4 @@ for region in env pol gag; do
 done
 
 echo "Alignment files are in $PROJECT_ROOT/results."
+conda deactivate
