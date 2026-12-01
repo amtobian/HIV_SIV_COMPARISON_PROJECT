@@ -10,8 +10,20 @@ According to the World Health Organization (WHO) over 40 million people were liv
 ## Computing Requirement 
 Although many of these scripts seem simple a high performance computer is necessary for this to run! Many hours of compute time were used on the bora node of the W&M hpc. This project was competed on the bora node that has 2x Intel Xeon E5-2640 processors, 20 cores per node, 20 nodes, 64 GB of memory, on the 10 GbE/FDR IB network, and was deployed in 2017. 
 
-## Current workflow
+# Current workflow
 
+To run the documented download, comparison, plotting, and statistical-analysis workflow as one Slurm job, submit `pipeline.sbatch` from the project root:
+
+```bash
+sbatch pipeline.sbatch
+```
+
+The pipeline creates the environment, downloads and extracts all datasets, verifies the extracted files before removing ZIP archives, and then runs the analyses and plots. It stops on the first failure. The separate phylogenetic-tree script is not part of this workflow.
+
+
+## If you would like to run the pipeline in it's individual steps you may do so in the following process:
+
+### 0. Create Directories
 The scripts expect the data directories to already be created. Run the 00_setup_file_directory.sh to create them before running the download script. 
 
 ```bash
