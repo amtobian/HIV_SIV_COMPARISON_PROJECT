@@ -1,13 +1,14 @@
 #!/bin/bash
-#SBATCH --job-name=FULL_PIPELINE
+#SBATCH --job-name=FULL_HIV_COMPARISON_PIPELINE
 #SBATCH --nodes=1 # how many physical machines in the cluster
 #SBATCH --ntasks=1 # how many separate 'tasks' (stick to 1)
-#SBATCH --cpus-per-task=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=8G
 #SBATCH --time=2-00:00
 #SBATCH --mail-type=FAIL,BEGIN,END # when to email you
 #SBATCH --mail-user=amtobian@wm.edu # who to email
-#SBATCH -o FULL_PIPELINE_%j.out #STDOUT to file (%j is jobID)
-#SBATCH -e FULL_PIPELINE_%j.err #STDERR to file (%j is jobID)
+#SBATCH -o FULL_HIV_COMPARISON_PIPELINE_%j.out #STDOUT to file (%j is jobID)
+#SBATCH -e FULL_HIV_COMPARISON_PIPELINE_%j.err #STDERR to file (%j is jobID)
 
 set -euo pipefail
 
