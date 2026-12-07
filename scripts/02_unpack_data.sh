@@ -22,7 +22,7 @@ done
 
 cd ~/scr10/data_project/SIV
 
-mkdir SIV
+mkdir -p SIV
 unzip SIV.zip -d SIV
 
 
