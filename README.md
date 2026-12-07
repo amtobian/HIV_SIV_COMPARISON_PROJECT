@@ -1,4 +1,6 @@
-# HIV/SIV conservation comparison
+# HIV/SIV Conservation Comparison Project
+## Allie Tobian, Fall 2026 
+## Supercomputing for Science at William & Mary with Professor Zahn
 
 This project collects Human Immunodeficiency Virus (HIV) and Simian Immunodeficiency Virus (SIV) genome sequences to investigate how they are conserved. Downloaded data is stored in Scratch 10 on an HPC. This project was completed for the Supercomputing for Science class at William & Mary. 
 
@@ -8,7 +10,7 @@ This project collects Human Immunodeficiency Virus (HIV) and Simian Immunodefici
 According to the World Health Organization (WHO) over 40 million people were living with HIV at the end of 2025. HIV is a major cause of morbidity and mortality, especially in Africa. The disease was identified in 1983 in France. HIV progresses to acquired immunodeficiency syndrome (AIDS) when not treated. HIV-1, HIV-2, and HIV-3 are different subtypes of HIV. SIV is the animal ancestor of HIV, thus these two viruses are closely related. 
 
 ## Computing Requirement 
-Although many of these scripts seem simple a high performance computer is necessary for this to run! Many hours of compute time were used on the bora node of the W&M hpc. This project was competed on the bora node that has 2x Intel Xeon E5-2640 processors, 20 cores per node, 20 nodes, 64 GB of memory, on the 10 GbE/FDR IB network, and was deployed in 2017. 
+Although many of these scripts seem simple a high performance computer is necessary for this to run! Many hours of compute time were used on the bora node of the W&M HPC. This project was competed on the bora node that has 2x Intel Xeon E5-2640 processors, 20 cores per node, 20 nodes, 64 GB of memory, on the 10 GbE/FDR IB network, and was deployed in 2017. 
 
 # Current workflow
 
@@ -19,6 +21,7 @@ sbatch pipeline.sbatch
 ```
 
 The pipeline creates the environment, downloads and extracts all datasets, verifies the extracted files before removing ZIP archives, and then runs the analyses and plots. It stops on the first failure. The separate phylogenetic-tree script is not part of this workflow.
+The combined job requests 8 CPUs and 8 GB of memory to match the largest standalone analysis stages; its time limit is two days.
 
 
 ## If you would like to run the pipeline in it's individual steps you may do so in the following process:
@@ -50,7 +53,7 @@ After the download job finishes successfully, run:
 bash scripts/02_unpack_data.sh
 ```
 
-This extracts each archive into its own subdirectory under the matching HIV or SIV directory.
+This extracts each archive into its own subdirectory under the matching directory.
 
 ### 3. Remove the ZIP archives
 
@@ -208,6 +211,13 @@ Conservation values are averages of the non-empty 100-column windows in [`slidin
 
 Interpret these results as conditional on the sequences included in the alignments. The diversity bootstrap resamples alignment blocks, not sequences, and does not capture uncertainty from viral-sequence sampling. Sample counts also differ substantially: HIV-1 has about 7,700–8,300 sequences per gene, HIV-2 about 41–44, and SIV about 2,500–2,550. These imbalances, especially the small HIV-2 sample, warrant caution when generalizing beyond the analyzed data.
 
+## Future Steps 
+This question can be expanded across more sequences. I just used the already compiled NCBI sequences but there are more HIV and SIV sequences that are not compiled and publically available on the NCBI database. Although sequence cleaning would have to be completed, this is something that could be further work on this question. 
+
+I likely have access to some *weird env sequences* that I would have to request from the lab work that I did this summer. I think that a future step that would be interesting would be to compare these full genomes from NCBI to these sequences. 
+
+Another future step of this project would be to look at HIV evolution - its an RNA virus which means there is rapid evolution. Using tools from nextstrain, I could potentially look deeper into the phylogonies of HIV and attempt to track the evolution of the virus. 
+
 ## Personal Reflection 
 What started as a whim during the add/drop period at the beginning of the semester has somehow turned into this project! Before this class I didn't even really know what a HPC was, how to fully use my terminal to contorl my computer, wildcards in bash scripts and anything about Git/Github. I had taken Intro to Programming and Data Structures but the hpc seemed very far away. This class and this project has really pushed my limits on how I am using a computer, and even AI tools. If you told me 3 years ago when I entered college that I would be using a 'high performance computer' or even the amount of coding that I am doing I dont think I would have believed you. 
 
@@ -216,3 +226,5 @@ This project started with an idea of comparing HIV and SIV as I worked in a HIV 
 I learned a lot as I was completing this project. This class was the first time I had heard of conda (not the snake!) let alone use conda to control what tool versions I am using. I learned to use GitHub to store my work (this project is it's own repository!) in a place where others can see/access the project that I am working on. (You are probably looking at this on Github!) I spent a lot of time figuring out what I was doing for this project, and that is evident in the github pushes, the prompt action log and this README document. 
 
 There were also struggles in this project that are evident purely in the repository. I had reached my space limit on sciclone so I was not able to log in via VS Code to work on this project at one point. I had to troubleshoot what was taking so long and ultimately get rid of 30 GB of temporary git files that were sitting on my home directory from in class when I was attempting to push large directories and it failing. (I've definitely learned my lesson here!)
+
+I am glad that I decided to take this class this semester! Although I might not be regularlly using a supercomputer I definitely learned a lot of skill that will be relevant in future classes and work. 
