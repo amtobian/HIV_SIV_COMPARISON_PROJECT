@@ -50,9 +50,6 @@ sbatch pipeline.sbatch
 
 The pipeline creates the environment, downloads and extracts all datasets, verifies the extracted files before removing ZIP archives, and then runs the analyses and plots. It stops on the first failure. This script is designed to run on a William & Mary HPC. The combined job requests 8 CPUs and 8 GB of memory to match the largest standalone analysis stages. It currently requests 2 days of time, although more may be needed.
 
-<details>
-<summary><strong>Show the Individual Pipeline Steps</strong></summary>
-
 ### Running the Steps Individually
 
 #### 0. Create Directories
@@ -89,11 +86,16 @@ bash scripts/03_clean_up_data_folder.sh
 
 #### 4. Create the Conda environment
 
-Run `04_create_conda_env.sh` to create the conda environment. The script loads Miniforge 24.9.2-0 and creates or updates the `hiv-comp-env` environment from `hiv-comp-env.yml`. The file pins Python 3.15.2, Biopython 1.88, NCBI Datasets CLI 18.41.1, MAFFT 7.525, IQ-TREE 3.1.4, and unzip 6.0; packages are sourced from conda-forge and Bioconda. These tools cover GenBank extraction, data downloads, archive extraction, sequence alignment, and phylogenetic-tree inference. Slurm, Bash, and standard Unix utilities are provided by the HPC system.
+Create or update the environment by running:
 
 ```bash
 bash scripts/04_create_conda_env.sh
 ```
+
+<details>
+<summary>Environment contents and activation</summary>
+
+The setup script loads Miniforge 24.9.2-0 and creates or updates the `hiv-comp-env` environment from `hiv-comp-env.yml`. The file pins Python 3.15.2, Biopython 1.88, NCBI Datasets CLI 18.41.1, MAFFT 7.525, IQ-TREE 3.1.4, and unzip 6.0; packages are sourced from conda-forge and Bioconda. These tools cover GenBank extraction, data downloads, archive extraction, sequence alignment, and phylogenetic-tree inference. Slurm, Bash, and standard Unix utilities are provided by the HPC system.
 
 To activate the environment in a later shell, initialize Conda and activate it:
 
@@ -105,6 +107,8 @@ conda activate hiv-comp-env
 
 The setup script verifies that Biopython imports and that the `datasets`, `mafft`, `iqtree3`, and `unzip` executables are available, then deactivates the environment. The project’s plotting and statistical-analysis scripts use Python's standard library and need no additional plotting package.
 
+</details>
+
 #### 5. Compare env, pol, and gag
 
 After all six extracted datasets are present and step 4 has created `hiv-comp-env`, submit the comparison job from the project directory:
@@ -114,6 +118,11 @@ sbatch scripts/05_compare.sbatch
 ```
 
 Wait for this job to finish successfully before proceeding to step 6. `05_compare.sbatch` calls `05_compare.sh`, which runs extraction, alignment, and the pairwise identity summary. Do not submit the comparison again if you have already run it successfully and `results/region_pairwise_identity.csv` exists. If working inside an allocated compute node or you are willing to see how much you can run on the login node, you can run `bash scripts/05_compare.sh`.
+
+This stage extracts and aligns env, pol, and gag sequences, then writes pairwise identity results under `results/`.
+
+<details>
+<summary>Comparison method and output details</summary>
 
 The script extracts annotated `env`, `pol`, and `gag` CDS features from each dataset's `.gbff` files, aligns each region separately with MAFFT, and compares every dataset-group pair. The regions are extracted from the CDS product name: 'envelope', 'gp120', or 'gp160' map to env; 'polymerase' or 'reverse transcriptase' map to pol; and 'core protein' or 'pr55' map to gag. Unmatched regions and fusion areas are skipped. The comparison includes within-group pairs as well as between-group pairs. It requires the extracted directories `HIV/HIV`, `HIV/HIV1`, `HIV/HIV2`, `HIV/HIV3`, `HIV/Siminian-HIV`, and `SIV/SIV` under `~/scr10/data_project`; it stops with an error if a dataset directory or its genome files are missing. MAFFT aligns each region, and `06b_summarize_comparison.py` summarizes the alignments.
 
@@ -125,6 +134,8 @@ Outputs are written to the project `results/` directory:
 - `region_pairwise_identity.csv`: sequence-pair counts, alignment lengths, callable and identical site totals, and pooled percent identity for each region and group pair.
 
 Identity is calculated over alignment columns where both sequences have an unambiguous nucleotide (`A`, `C`, `G`, or `T`); gaps and ambiguous bases are excluded. The reported percent identity is pooled across all sequence pairs in each group comparison, not an unweighted average of per-sequence identities. Rows with no available sequence pairs or no callable sites have a blank identity value. Check the extraction warnings and sequence-count table before interpreting comparisons, since datasets may lack a CDS annotation for a region.
+
+</details>
 
 #### 6. Run pairwise identity comparisons and create the heatmap
 
@@ -140,15 +151,20 @@ If you prefer to submit the plotting step as a small Slurm job, submit the wrapp
 sbatch scripts/07_pairwise_identity.sbatch
 ```
 
+This step creates `results/region_pairwise_identity_heatmap.svg` from the comparison results.
+
+<img src="./results/region_pairwise_identity_heatmap.svg" alt="Pairwise nucleotide identity by gene and viral group" width="1000">
+
+<details>
+<summary>Heatmap generation and interpretation</summary>
+
 The script loads Miniforge, initializes Conda in its current shell, activates `hiv-comp-env`, runs `07_plot_pairwise_identity.py` on the existing CSV, and deactivates the environment. The heatmap covers within-group and between-group comparisons for HIV, HIV1, HIV2, HIV3, Siminian-HIV, and SIV.
 
 The plotting step writes `results/region_pairwise_identity_heatmap.svg`, with one heatmap panel per gene. It does not modify the comparison CSVs. Inspect the sequence counts and comparison CSV alongside the heatmap; identity values are pooled over callable nucleotide sites, with gaps and ambiguous bases excluded.
 
-The printed results/map from running this script are below:
-
-<img src="./results/region_pairwise_identity_heatmap.svg" alt="Pairwise nucleotide identity by gene and viral group" width="1000">
-
 This map shows pairwise identity for the ENV, GAG, and POL regions of the genome. The direct comparisons (e.g., SIV to SIV, HIV to HIV, HIV1 to HIV1) are group averages, not comparisons of each sequence to itself. The summarizer compares every distinct pair of sequences and pools the matching and callable nucleotide sites; gaps and ambiguous bases are excluded. Because sequences vary, those averages are below 100%.
+
+</details>
 
 #### 7. Create sliding-window diversity and conservation profiles
 
@@ -157,14 +173,9 @@ This step uses the existing MAFFT alignments from step 5 to create the profiles.
 sbatch scripts/08_sliding_window_profiles.sbatch
 ```
 
-The workflow uses 100 alignment columns per window, with windows advancing by 10 columns. The final window is anchored to the end of each alignment so that
-the terminal columns are included; alignments shorter than 100 columns use one window. The bash script calls two python scripts, `08_sliding_window_profiles.py` and `09_plot_sliding_window_profiles.py`
+This stage creates sliding-window data and six plots for diversity and conservation across env, pol, and gag.
 
-`08_sliding_window_profiles.py` writes `results/sliding_window_profiles.csv`. It reports each observed dataset group separately, plus an `ALL` profile pooled across groups, for env, pol, and gag. Nucleotide diversity (π per site) is the mean per-column fraction of callable sequence pairs that differ. Mean conservation is the average frequency of the most common unambiguous nucleotide at callable columns, and invariant-site percentage is the percentage of columns with at least two callable sequences that agree completely. Gaps and ambiguous bases are excluded. The CSV records the window's alignment-column coordinates and the number of columns usable for each metric; a metric is blank when no sites can be evaluated.
-
-`09_plot_sliding_window_profiles.py` creates six SVGs in `results/`: one nucleotide-diversity and one conservation profile for each of env, pol, and gag. The horizontal axis is alignment-column position, not genomic coordinates. The scripts use Python's standard library and require no additional package.
-
-The six profiles are arranged below in a 2-row by 3-column gallery: columns are env, pol, and gag; the first row shows conservation and the second row shows nucleotide diversity.
+The six profiles below are arranged in a 2-row by 3-column gallery: columns are env, pol, and gag; the first row shows conservation and the second row shows nucleotide diversity.
 
 <table>
   <tr>
@@ -179,6 +190,18 @@ The six profiles are arranged below in a 2-row by 3-column gallery: columns are 
   </tr>
 </table>
 
+<details>
+<summary>Window calculations, outputs, and plots</summary>
+
+The workflow uses 100 alignment columns per window, with windows advancing by 10 columns. The final window is anchored to the end of each alignment so that
+the terminal columns are included; alignments shorter than 100 columns use one window. The bash script calls two python scripts, `08_sliding_window_profiles.py` and `09_plot_sliding_window_profiles.py`
+
+`08_sliding_window_profiles.py` writes `results/sliding_window_profiles.csv`. It reports each observed dataset group separately, plus an `ALL` profile pooled across groups, for env, pol, and gag. Nucleotide diversity (π per site) is the mean per-column fraction of callable sequence pairs that differ. Mean conservation is the average frequency of the most common unambiguous nucleotide at callable columns, and invariant-site percentage is the percentage of columns with at least two callable sequences that agree completely. Gaps and ambiguous bases are excluded. The CSV records the window's alignment-column coordinates and the number of columns usable for each metric; a metric is blank when no sites can be evaluated.
+
+`09_plot_sliding_window_profiles.py` creates six SVGs in `results/`: one nucleotide-diversity and one conservation profile for each of env, pol, and gag. The horizontal axis is alignment-column position, not genomic coordinates. The scripts use Python's standard library and require no additional package.
+
+</details>
+
 #### 8. Statistical comparisons of diversity among genes and viral groups
 
 After the aligned FASTA files from step 5 are available, submit the statistical analysis as a Slurm job from the project directory:
@@ -187,11 +210,18 @@ After the aligned FASTA files from step 5 are available, submit the statistical 
 sbatch scripts/10_statistical_diversity.sbatch
 ```
 
+This stage compares diversity across groups and genes, then produces a forest plot of the results.
+
+<details>
+<summary>Statistical method and output details</summary>
+
 The script compares mean nucleotide diversity (π per site) between every pair of observed viral groups within each gene, and between every pair of genes within each viral group. It writes estimates, differences (`A - B`), 95% block-bootstrap confidence intervals, two-sided bootstrap p-values, and Holm-adjusted p-values across all comparisons to `results/statistical_diversity_comparisons.csv`. The pooled `ALL` profile is not included as a viral group.
 
 The analysis resamples contiguous blocks of approximately 100 alignment columns with replacement (10,000 replicates by default; random seed 314159). Comparisons between groups within one gene use the same resampled blocks; comparisons between genes use independent block resamples. P-values use a null-centered bootstrap distribution, and Holm adjustment controls the family-wise error rate across the reported comparisons. Gaps and ambiguous bases are excluded from per-site diversity, matching the sliding-window calculation. Groups with fewer than two sequences or fewer than two callable blocks are skipped and reported in the job output.
 
 These intervals and tests measure variation across alignment blocks **conditional on the sequences included in each alignment**; they do not resample the viral sequences and therefore do not quantify uncertainty from sequence sampling. The number of sequences and callable columns for each comparison is included in the CSV. This workflow uses the existing Conda environment and Python standard library.
+
+</details>
 
 After the statistical job finishes, create a forest plot from its CSV:
 
@@ -199,9 +229,14 @@ After the statistical job finishes, create a forest plot from its CSV:
 python scripts/11_plot_statistical_diversity.py
 ```
 
-The plotter reads `results/statistical_diversity_comparisons.csv` and writes `results/statistical_diversity_forest_plot.svg`. It shows each estimated diversity difference and its 95% block-bootstrap confidence interval; red points indicate Holm-adjusted p-values below 0.05. It does not rerun the analysis or modify the CSV. To use different paths, pass `--input` and/or `--output`.
+The plot is saved as `results/statistical_diversity_forest_plot.svg`:
 
 <img src="./results/statistical_diversity_forest_plot.svg" alt="Forest plot of statistical diversity comparisons with 95% confidence intervals" width="100%">
+
+<details>
+<summary>Forest plot interpretation</summary>
+
+The plotter reads `results/statistical_diversity_comparisons.csv` and writes `results/statistical_diversity_forest_plot.svg`. It shows each estimated diversity difference and its 95% block-bootstrap confidence interval; red points indicate Holm-adjusted p-values below 0.05. It does not rerun the analysis or modify the CSV. To use different paths, pass `--input` and/or `--output`.
 
 Each point shows the estimated difference in mean nucleotide diversity (π per site), calculated as **A − B**; the horizontal line is its 95% block-bootstrap confidence interval. Values to the right of zero indicate higher estimated diversity for A, while values to the left indicate higher estimated diversity for B. An interval crossing zero includes no difference among its plausible values.
 
