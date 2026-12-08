@@ -1,18 +1,46 @@
 # HIV/SIV Conservation Comparison Project
-## Allie Tobian, Fall 2026 
-## Supercomputing for Science at William & Mary with Professor Zahn
 
-This project collects Human Immunodeficiency Virus (HIV) and Simian Immunodeficiency Virus (SIV) genome sequences to investigate how they are conserved. Downloaded data is stored in Scratch 10 on an HPC. This project was completed for the Supercomputing for Science class at William & Mary. 
+*Allie Tobian, Fall 2026*
 
-### How does nucleotide sequence diversity differ among the gag, pol, and env genes across HIV-1, HIV-2, and SIV, and which genomic regions exhibit the greatest evolutionary conservation?
+*Supercomputing for Science at William & Mary with Professor Zahn*
 
-## Why does Human Immunodeficiency Virus (HIV) matter?
-According to the World Health Organization (WHO) over 40 million people were living with HIV at the end of 2025. HIV is a major cause of morbidity and mortality, especially in Africa. The disease was identified in 1983 in France. HIV progresses to acquired immunodeficiency syndrome (AIDS) when not treated. HIV-1, HIV-2, and HIV-3 are different subtypes of HIV. SIV is the animal ancestor of HIV, thus these two viruses are closely related. 
+This project collects Human Immunodeficiency Virus (HIV) and Simian Immunodeficiency Virus (SIV) genome sequences to investigate how they are conserved. Downloaded data is stored in Scratch 10 on the HPC. This project was completed for APSC 424 Supercomputing for Science at William & Mary.
 
-## Computing Requirement 
-Although many of these scripts seem simple a high performance computer is necessary for this to run! Many hours of compute time were used on the bora node of the W&M HPC. This project was competed on the bora node that has 2x Intel Xeon E5-2640 processors, 20 cores per node, 20 nodes, 64 GB of memory, on the 10 GbE/FDR IB network, and was deployed in 2017. 
 
-# Current workflow
+## Table of Contents
+
+- [Research Question](#research-question)
+  - [Key Findings](#key-findings)
+- [Why Does Human Immunodeficiency Virus (HIV) Matter?](#why-does-human-immunodeficiency-virus-hiv-matter)
+- [Computing Requirements](#computing-requirements)
+- [Current Workflow](#current-workflow)
+  - [Running the Pipeline](#running-the-pipeline)
+  - [Running the Steps Individually](#running-the-steps-individually)
+- [Final Answer](#final-answer)
+- [Future Steps](#future-steps)
+- [Personal Reflection](#personal-reflection)
+
+> **Naming note:** `Siminian-HIV` appears throughout this repository and in its generated directories. It is an existing project label, but **`Siminian` is a typo**; the intended spelling is **`Simian-HIV`**. Script and directory names have intentionally not been changed.
+
+## Research Question
+
+How does nucleotide sequence diversity differ among the gag, pol, and env genes across HIV-1, HIV-2, and SIV, and which genomic regions exhibit the greatest evolutionary conservation?
+
+### Key Findings
+
+- **env** had the highest estimated nucleotide diversity in HIV-1 and HIV-2.
+- **pol** was the most conserved genomic region across HIV-1, HIV-2, and SIV.
+- Diversity patterns differed less clearly in SIV, where env was only slightly more diverse than gag.
+
+## Why Does Human Immunodeficiency Virus (HIV) Matter?
+HIV is a major cause of illness and death worldwide, particularly in sub-Saharan Africa. More than 40 million people were living with HIV in 2024, according to the World Health Organization. Without effective treatment, HIV can progress to acquired immunodeficiency syndrome (AIDS). HIV-1 and HIV-2 are the two human viruses that cause HIV/AIDS; HIV-1 is responsible for most infections globally. SIV is a related simian virus and is ancestral to the HIV lineages that spread among humans, making it important for understanding HIV origins and evolution.
+
+## Computing Requirements
+Although many of these scripts seem simple, a high-performance computer is necessary to run them! Many hours of compute time were used on the Bora node of the W&M HPC. This project was completed on the Bora node, which has 2x Intel Xeon E5-2640 processors, 20 cores per node, 20 nodes, 64 GB of memory, a 10 GbE/FDR IB network, and was deployed in 2017.
+
+## Current Workflow
+
+### Running the Pipeline
 
 To run the documented download, comparison, plotting, and statistical-analysis workflow as one Slurm job, submit `pipeline.sbatch` from the project root:
 
@@ -20,62 +48,54 @@ To run the documented download, comparison, plotting, and statistical-analysis w
 sbatch pipeline.sbatch
 ```
 
-The pipeline creates the environment, downloads and extracts all datasets, verifies the extracted files before removing ZIP archives, and then runs the analyses and plots. It stops on the first failure. The separate phylogenetic-tree script is not part of this workflow.
-The combined job requests 8 CPUs and 8 GB of memory to match the largest standalone analysis stages; its time limit is two days.
+The pipeline creates the environment, downloads and extracts all datasets, verifies the extracted files before removing ZIP archives, and then runs the analyses and plots. It stops on the first failure. This script is designed to run on a William & Mary HPC. The combined job requests 8 CPUs and 8 GB of memory to match the largest standalone analysis stages. It currently requests 2 days of time, although more may be needed.
 
+<details>
+<summary><strong>Show the Individual Pipeline Steps</strong></summary>
 
-## If you would like to run the pipeline in it's individual steps you may do so in the following process:
+### Running the Steps Individually
 
-### 0. Create Directories
-The scripts expect the data directories to already be created. Run the 00_setup_file_directory.sh to create them before running the download script. 
+#### 0. Create Directories
+The scripts expect the data directories to already be created. Run the 00_setup_file_directory.sh to create them before running the download script.
 
 ```bash
 bash scripts/00_setup_file_directory.sh
 ```
 
-### 1. Download genome data
+#### 1. Download genome data
 
 Create the Conda environment in step 4 before submitting this job; it supplies the pinned NCBI Datasets CLI used for downloads.
-
-Submit the batch script:
 
 ```bash
 sbatch scripts/01_download_data.sbatch
 ```
-
 It uses NCBI `datasets` to download complete genomes for the configured taxon IDs (11676, 57667, 12721, 35274, 11709, and SIV). The HIV downloads are saved as `HIV1.zip`, `Siminian-HIV.zip`, `HIV.zip`, `HIV3.zip`, and `HIV2.zip`; the SIV download is saved as `SIV.zip`. The ZIP files are saved in their corresponding HIV or SIV Scratch 10 directories. The script's Slurm output and error files are written to the directory from which the job was submitted.
 
-### 2. Unpack the NCBI datasets
+#### 2. Unpack the NCBI datasets
 
-After the download job finishes successfully, run:
+After downloading, extract each archive into its own subdirectory under the matching directory.
 
 ```bash
 bash scripts/02_unpack_data.sh
 ```
 
-This extracts each archive into its own subdirectory under the matching directory.
+#### 3. Remove the ZIP archives
 
-### 3. Remove the ZIP archives
-
-After verifying that the extracted data is present and usable, run:
+After verifying that the extracted data is present and usable, remove the downloaded ZIP archives, while retaining the extracted directories:
 
 ```bash
 bash scripts/03_clean_up_data_folder.sh
 ```
 
-This permanently removes the downloaded ZIP archives; the extracted directories are retained.
+#### 4. Create the Conda environment
 
-### 4. Create the Conda environment
-
-Do this before step 1, step 5, and the phylogenetic-tree script.
-
-Run:
+Run `04_create_conda_env.sh` to create the conda environment. The script loads Miniforge 24.9.2-0 and creates or updates the `hiv-comp-env` environment from `hiv-comp-env.yml`. The file pins Python 3.15.2, Biopython 1.88, NCBI Datasets CLI 18.41.1, MAFFT 7.525, IQ-TREE 3.1.4, and unzip 6.0; packages are sourced from conda-forge and Bioconda. These tools cover GenBank extraction, data downloads, archive extraction, sequence alignment, and phylogenetic-tree inference. Slurm, Bash, and standard Unix utilities are provided by the HPC system.
 
 ```bash
 bash scripts/04_create_conda_env.sh
 ```
 
-The script loads Miniforge 24.9.2-0 and creates or updates the `hiv-comp-env` environment from `hiv-comp-env.yml`. The file pins Python 3.15.2, Biopython 1.88, NCBI Datasets CLI 18.41.1, MAFFT 7.525, IQ-TREE 3.1.4, and unzip 6.0; packages are sourced from conda-forge and Bioconda. These tools cover GenBank extraction, data downloads, archive extraction, sequence alignment, and phylogenetic-tree inference. Slurm, Bash, and standard Unix utilities are provided by the HPC system. To activate the environment in a later shell, initialize Conda and activate it:
+To activate the environment in a later shell, initialize Conda and activate it:
 
 ```bash
 module load miniforge3/24.9.2-0
@@ -85,7 +105,7 @@ conda activate hiv-comp-env
 
 The setup script verifies that Biopython imports and that the `datasets`, `mafft`, `iqtree3`, and `unzip` executables are available, then deactivates the environment. The project’s plotting and statistical-analysis scripts use Python's standard library and need no additional plotting package.
 
-### 5. Compare env, pol, and gag
+#### 5. Compare env, pol, and gag
 
 After all six extracted datasets are present and step 4 has created `hiv-comp-env`, submit the comparison job from the project directory:
 
@@ -93,7 +113,7 @@ After all six extracted datasets are present and step 4 has created `hiv-comp-en
 sbatch scripts/05_compare.sbatch
 ```
 
-Wait for this job to finish successfully before proceeding to step 6. `05_compare.sbatch` calls `05_compare.sh`, which runs extraction, alignment, and the pairwise identity summary. Do not submit the comparison again if you have already run it successfully and `results/region_pairwise_identity.csv` exists. If working inside an allocated compute node instead of submitting a job, you can run `bash scripts/05_compare.sh`.
+Wait for this job to finish successfully before proceeding to step 6. `05_compare.sbatch` calls `05_compare.sh`, which runs extraction, alignment, and the pairwise identity summary. Do not submit the comparison again if you have already run it successfully and `results/region_pairwise_identity.csv` exists. If working inside an allocated compute node or you are willing to see how much you can run on the login node, you can run `bash scripts/05_compare.sh`.
 
 The script extracts annotated `env`, `pol`, and `gag` CDS features from each dataset's `.gbff` files, aligns each region separately with MAFFT, and compares every dataset-group pair. The regions are extracted from the CDS product name: 'envelope', 'gp120', or 'gp160' map to env; 'polymerase' or 'reverse transcriptase' map to pol; and 'core protein' or 'pr55' map to gag. Unmatched regions and fusion areas are skipped. The comparison includes within-group pairs as well as between-group pairs. It requires the extracted directories `HIV/HIV`, `HIV/HIV1`, `HIV/HIV2`, `HIV/HIV3`, `HIV/Siminian-HIV`, and `SIV/SIV` under `~/scr10/data_project`; it stops with an error if a dataset directory or its genome files are missing. MAFFT aligns each region, and `06b_summarize_comparison.py` summarizes the alignments.
 
@@ -106,7 +126,7 @@ Outputs are written to the project `results/` directory:
 
 Identity is calculated over alignment columns where both sequences have an unambiguous nucleotide (`A`, `C`, `G`, or `T`); gaps and ambiguous bases are excluded. The reported percent identity is pooled across all sequence pairs in each group comparison, not an unweighted average of per-sequence identities. Rows with no available sequence pairs or no callable sites have a blank identity value. Check the extraction warnings and sequence-count table before interpreting comparisons, since datasets may lack a CDS annotation for a region.
 
-### 6. Run pairwise identity comparisons and create the heatmap
+#### 6. Run pairwise identity comparisons and create the heatmap
 
 This step requires step 4 (the `hiv-comp-env` environment) and successful completion of step 5 (the existing `results/region_pairwise_identity.csv`). If you have already completed both, proceed directly to the plot; do not rerun either step. From the project directory, create the heatmap from the existing CSV:
 
@@ -124,11 +144,13 @@ The script loads Miniforge, initializes Conda in its current shell, activates `h
 
 The plotting step writes `results/region_pairwise_identity_heatmap.svg`, with one heatmap panel per gene. It does not modify the comparison CSVs. Inspect the sequence counts and comparison CSV alongside the heatmap; identity values are pooled over callable nucleotide sites, with gaps and ambiguous bases excluded.
 
-<img src="./results/region_pairwise_identity_heatmap.svg" alt="Pairwise nucelotide identity by gene and viral group" width="1000">
+The printed results/map from running this script are below:
 
-This map shows pairwise identity for the ENV, GAG, and POL regions of the genome. The direct comparisons (e.g. SIV to SIV, HIV to HIV, HIV1 to HIV1...) are group averages not comparisions of each sequence to itself. The summarizer compares every distinct pair of sequences and pools the matching and callable nucleotide sites; gaps and ambiguous bases are excluded. Since sequences vary, those averages are below 100%.
+<img src="./results/region_pairwise_identity_heatmap.svg" alt="Pairwise nucleotide identity by gene and viral group" width="1000">
 
-### 7. Create sliding-window diversity and conservation profiles
+This map shows pairwise identity for the ENV, GAG, and POL regions of the genome. The direct comparisons (e.g., SIV to SIV, HIV to HIV, HIV1 to HIV1) are group averages, not comparisons of each sequence to itself. The summarizer compares every distinct pair of sequences and pools the matching and callable nucleotide sites; gaps and ambiguous bases are excluded. Because sequences vary, those averages are below 100%.
+
+#### 7. Create sliding-window diversity and conservation profiles
 
 This step uses the existing MAFFT alignments from step 5 to create the profiles.
 ```bash
@@ -157,7 +179,7 @@ The six profiles are arranged below in a 2-row by 3-column gallery: columns are 
   </tr>
 </table>
 
-### 8. Statistical comparisons of diversity among genes and viral groups
+#### 8. Statistical comparisons of diversity among genes and viral groups
 
 After the aligned FASTA files from step 5 are available, submit the statistical analysis as a Slurm job from the project directory:
 
@@ -187,7 +209,9 @@ The upper section compares viral groups within each gene; the lower section comp
 
 Interpret results in the context of the included sequences. The bootstrap resamples alignment blocks, not sequences, so the intervals describe uncertainty across blocks conditional on these alignments and do not capture uncertainty from which viral sequences were sampled. Sample counts are in the CSV's `n_sequences_a` and `n_sequences_b` columns; some groups have small counts, so consult them alongside the plot.
 
-## Final Anwser to the question of how does nucleotide sequence diversity differ among the gag, pol, and env genes across HIV-1, HIV-2, and SIV, and which genomic regions exhibit the greatest evolutionary conservation?
+</details>
+
+## Final Answer
 
 Across the analyzed sequences, **env had the highest estimated nucleotide diversity in HIV-1 and HIV-2**. In SIV, env was slightly more diverse than gag, while pol was the least diverse. The table shows mean nucleotide diversity (π per site); higher values indicate more sequence variation.
 
@@ -211,20 +235,20 @@ Conservation values are averages of the non-empty 100-column windows in [`slidin
 
 Interpret these results as conditional on the sequences included in the alignments. The diversity bootstrap resamples alignment blocks, not sequences, and does not capture uncertainty from viral-sequence sampling. Sample counts also differ substantially: HIV-1 has about 7,700–8,300 sequences per gene, HIV-2 about 41–44, and SIV about 2,500–2,550. These imbalances, especially the small HIV-2 sample, warrant caution when generalizing beyond the analyzed data.
 
-## Future Steps 
-This question can be expanded across more sequences. I just used the already compiled NCBI sequences but there are more HIV and SIV sequences that are not compiled and publically available on the NCBI database. Although sequence cleaning would have to be completed, this is something that could be further work on this question. 
+## Future Steps
+This question can be expanded across more sequences. I used the already compiled NCBI sequences, but more HIV and SIV sequences are publicly available in the NCBI database. Although additional sequence cleaning would be necessary, this could be further work on this question.
 
-I likely have access to some *weird env sequences* that I would have to request from the lab work that I did this summer. I think that a future step that would be interesting would be to compare these full genomes from NCBI to these sequences. 
+I likely have access to some *weird env sequences* that I would have to request from the lab work that I did this summer. I think that a future step that would be interesting would be to compare these full genomes from NCBI to these sequences.
 
-Another future step of this project would be to look at HIV evolution - its an RNA virus which means there is rapid evolution. Using tools from nextstrain, I could potentially look deeper into the phylogonies of HIV and attempt to track the evolution of the virus. 
+Another future step for this project would be to examine HIV evolution. Because HIV is an RNA virus, it evolves rapidly. Using tools from Nextstrain, I could potentially look deeper into the phylogenies of HIV and track the evolution of the virus.
 
-## Personal Reflection 
-What started as a whim during the add/drop period at the beginning of the semester has somehow turned into this project! Before this class I didn't even really know what a HPC was, how to fully use my terminal to contorl my computer, wildcards in bash scripts and anything about Git/Github. I had taken Intro to Programming and Data Structures but the hpc seemed very far away. This class and this project has really pushed my limits on how I am using a computer, and even AI tools. If you told me 3 years ago when I entered college that I would be using a 'high performance computer' or even the amount of coding that I am doing I dont think I would have believed you. 
+## Personal Reflection
+What started as a whim during the add/drop period at the beginning of the semester has somehow turned into this project! Before this class, I didn't really know what an HPC was, how to fully use my terminal to control my computer, how to use wildcards in Bash scripts, or much about Git/GitHub. I had taken Intro to Programming and Data Structures, but the HPC seemed very far away. This class and this project have really pushed my limits in how I use a computer and AI tools. If you had told me three years ago, when I entered college, that I would be using a "high-performance computer" or doing this much coding, I don't think I would have believed you.
 
-This project started with an idea of comparing HIV and SIV as I worked in a HIV lab this summer looking at how HIV antibodies show up on immunoassays -  how these immunoassays might potentially be used instead of viral load testing as viral load testing is expensive and processing blood sammples for periperal blood mononuclear cells (PBMCs) and plasma. It ended up morphing more into a genomics project with data from NCBI but thats kinda where the initial HIV idea came from. 
+This project started with an idea of comparing HIV and SIV as I worked in an HIV lab this summer looking at how HIV antibodies show up in immunoassays and how these immunoassays might potentially be used instead of viral-load testing. Viral-load testing is expensive and requires processing blood samples for peripheral blood mononuclear cells (PBMCs) and plasma. It ended up morphing more into a genomics project using data from NCBI, but that is where the initial HIV idea came from.
 
-I learned a lot as I was completing this project. This class was the first time I had heard of conda (not the snake!) let alone use conda to control what tool versions I am using. I learned to use GitHub to store my work (this project is it's own repository!) in a place where others can see/access the project that I am working on. (You are probably looking at this on Github!) I spent a lot of time figuring out what I was doing for this project, and that is evident in the github pushes, the prompt action log and this README document. 
+I learned a lot as I was completing this project. This class was the first time I had heard of Conda (not the snake!), let alone used it to control the tool versions I am using. I learned to use GitHub to store my work (this project is its own repository!) where others can view and access the project I am working on. (You are probably looking at this on GitHub!) I spent a lot of time figuring out what I was doing for this project, and that is evident in the GitHub pushes, the prompt action log, and this README document.
 
 There were also struggles in this project that are evident purely in the repository. I had reached my space limit on sciclone so I was not able to log in via VS Code to work on this project at one point. I had to troubleshoot what was taking so long and ultimately get rid of 30 GB of temporary git files that were sitting on my home directory from in class when I was attempting to push large directories and it failing. (I've definitely learned my lesson here!)
 
-I am glad that I decided to take this class this semester! Although I might not be regularlly using a supercomputer I definitely learned a lot of skill that will be relevant in future classes and work. 
+I am glad that I decided to take this class this semester! Although I might not regularly use a supercomputer, I definitely learned many skills that will be relevant in future classes and work.
