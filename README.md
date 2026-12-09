@@ -6,6 +6,7 @@
 
 This project collects Human Immunodeficiency Virus (HIV) and Simian Immunodeficiency Virus (SIV) genome sequences to investigate how they are conserved. Downloaded data is stored in Scratch 10 on the HPC. This project was completed for APSC 424 Supercomputing for Science at William & Mary.
 
+> **Naming note:** `Siminian-HIV` appears throughout this repository and in its generated directories. It is an existing project label, but **`Siminian` is a typo**; the intended spelling is **`Simian-HIV`**. Script and directory names have intentionally not been changed.
 
 ## Table of Contents
 
@@ -20,7 +21,8 @@ This project collects Human Immunodeficiency Virus (HIV) and Simian Immunodefici
 - [Future Steps](#future-steps)
 - [Personal Reflection](#personal-reflection)
 
-> **Naming note:** `Siminian-HIV` appears throughout this repository and in its generated directories. It is an existing project label, but **`Siminian` is a typo**; the intended spelling is **`Simian-HIV`**. Script and directory names have intentionally not been changed.
+> Professor Zahn if you are reading this please make sure to open up all of the dropdowns on this Readme file. Anyone else, open the dropdowns if you want more information. 
+> P.S. It was fun to learn how to do these markdown file formatting tricks. 
 
 ## Research Question
 
@@ -48,7 +50,7 @@ To run the documented download, comparison, plotting, and statistical-analysis w
 sbatch pipeline.sbatch
 ```
 
-The pipeline creates the environment, downloads and extracts all datasets, verifies the extracted files before removing ZIP archives, and then runs the analyses and plots. It stops on the first failure. This script is designed to run on a William & Mary HPC. The combined job requests 8 CPUs and 8 GB of memory to match the largest standalone analysis stages. It currently requests 2 days of time, although more may be needed.
+The pipeline creates the environment, downloads and extracts all datasets, verifies the extracted files before removing ZIP archives, and then runs the analyses and plots. It stops on the first failure. This script is designed to run on a William & Mary HPC. The combined job requests 8 CPUs and 8 GB of memory to match the largest standalone analysis stages. It currently requests 2 days of time, although more may be needed depending on the size/amount of the analysis data.
 
 ### Running the Steps Individually
 
@@ -276,6 +278,8 @@ This question can be expanded across more sequences. I used the already compiled
 I likely have access to some *weird env sequences* that I would have to request from the lab work that I did this summer. I think that a future step that would be interesting would be to compare these full genomes from NCBI to these sequences.
 
 Another future step for this project would be to examine HIV evolution. Because HIV is an RNA virus, it evolves rapidly. Using tools from Nextstrain, I could potentially look deeper into the phylogenies of HIV and track the evolution of the virus.
+
+There are also more future steps that would build upon this repository that I have not thought about, but these are the ones that I have. 
 
 ## Personal Reflection
 What started as a whim during the add/drop period at the beginning of the semester has somehow turned into this project! Before this class, I didn't really know what an HPC was, how to fully use my terminal to control my computer, how to use wildcards in Bash scripts, or much about Git/GitHub. I had taken Intro to Programming and Data Structures, but the HPC seemed very far away. This class and this project have really pushed my limits in how I use a computer and AI tools. If you had told me three years ago, when I entered college, that I would be using a "high-performance computer" or doing this much coding, I don't think I would have believed you.
